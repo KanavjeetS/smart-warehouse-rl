@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">DTQNetwork architecture</title>
+  <desc id="desc">Warehouse observation flows through cell tokens and a transformer encoder into Double DQN action values, with replay and target network feedback.</desc>
+  <style>text{font-family:Inter,Segoe UI,sans-serif;fill:#172033} .box{fill:#eff6ff;stroke:#2563eb;stroke-width:2} .accent{fill:#ecfdf5;stroke:#059669;stroke-width:2} .arrow{stroke:#64748b;stroke-width:2;marker-end:url(#m)}</style>
+  <defs><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+  <rect width="1100" height="420" rx="24" fill="#ffffff"/>
+  <text x="40" y="48" font-size="26" font-weight="700">Transformer-augmented Double DQN</text>
+  <text x="40" y="76" font-size="15" fill="#64748b">Constrained pallet slotting in a 14 × 14 warehouse grid</text>
+  <rect class="box" x="40" y="145" width="190" height="105" rx="14"/><text x="135" y="178" text-anchor="middle" font-weight="700">Observation</text><text x="135" y="205" text-anchor="middle" font-size="14">4 × 14 × 14</text><text x="135" y="228" text-anchor="middle" font-size="13">occupancy · weight</text><text x="135" y="246" text-anchor="middle" font-size="13">frequency · urgency</text>
+  <rect class="box" x="300" y="145" width="190" height="105" rx="14"/><text x="395" y="178" text-anchor="middle" font-weight="700">Cell tokens</text><text x="395" y="205" text-anchor="middle" font-size="14">196 cells</text><text x="395" y="228" text-anchor="middle" font-size="13">linear embedding</text><text x="395" y="246" text-anchor="middle" font-size="13">+ positional encoding</text>
+  <rect class="accent" x="560" y="145" width="190" height="105" rx="14"/><text x="655" y="178" text-anchor="middle" font-weight="700">Transformer</text><text x="655" y="205" text-anchor="middle" font-size="14">multi-head attention</text><text x="655" y="228" text-anchor="middle" font-size="13">spatial dependencies</text><text x="655" y="246" text-anchor="middle" font-size="13">encoder blocks</text>
+  <rect class="box" x="820" y="145" width="230" height="105" rx="14"/><text x="935" y="178" text-anchor="middle" font-weight="700">Q-values</text><text x="935" y="205" text-anchor="middle" font-size="14">196 candidate slots</text><text x="935" y="228" text-anchor="middle" font-size="13">online network selects</text><text x="935" y="246" text-anchor="middle" font-size="13">the next placement</text>
+  <path class="arrow" d="M230 198 H300"/><path class="arrow" d="M490 198 H560"/><path class="arrow" d="M750 198 H820"/>
+  <path class="arrow" d="M935 250 V330 H395 V250"/><text x="665" y="358" text-anchor="middle" font-size="14">environment reward → replay buffer → target-network update</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">Research workflow</title>
+  <desc id="desc">A five-step workflow from synthetic warehouse demand through environment interaction, learning, evaluation, and checkpointed results.</desc>
+  <style>text{font-family:Inter,Segoe UI,sans-serif;fill:#172033}.card{fill:#f8fafc;stroke:#cbd5e1;stroke-width:2}.num{fill:#0f172a}.arrow{stroke:#64748b;stroke-width:2;marker-end:url(#m)}</style>
+  <defs><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+  <rect width="1200" height="300" rx="20" fill="#ffffff"/>
+  <text x="40" y="44" font-size="23" font-weight="700">From demand to deployable policy</text>
+  <g transform="translate(40,90)">
+    <rect class="card" width="190" height="130" rx="14"/><circle class="num" cx="30" cy="30" r="16"/><text x="30" y="36" text-anchor="middle" fill="white" font-size="14">1</text><text x="95" y="35" text-anchor="middle" font-weight="700">Demand</text><text x="95" y="68" text-anchor="middle" font-size="14">weight · frequency</text><text x="95" y="91" text-anchor="middle" font-size="14">urgency · dates</text>
+    <rect class="card" x="240" width="190" height="130" rx="14"/><circle class="num" cx="270" cy="30" r="16"/><text x="270" y="36" text-anchor="middle" fill="white" font-size="14">2</text><text x="335" y="35" text-anchor="middle" font-weight="700">Environment</text><text x="335" y="68" text-anchor="middle" font-size="14">14 × 14 grid</text><text x="335" y="91" text-anchor="middle" font-size="14">constraints + reward</text>
+    <rect class="card" x="480" width="190" height="130" rx="14"/><circle class="num" cx="510" cy="30" r="16"/><text x="510" y="36" text-anchor="middle" fill="white" font-size="14">3</text><text x="575" y="35" text-anchor="middle" font-weight="700">Transformer DQN</text><text x="575" y="68" text-anchor="middle" font-size="14">cell tokens</text><text x="575" y="91" text-anchor="middle" font-size="14">attention + Q-values</text>
+    <rect class="card" x="720" width="190" height="130" rx="14"/><circle class="num" cx="750" cy="30" r="16"/><text x="750" y="36" text-anchor="middle" fill="white" font-size="14">4</text><text x="815" y="35" text-anchor="middle" font-weight="700">Learning loop</text><text x="815" y="68" text-anchor="middle" font-size="14">replay buffer</text><text x="815" y="91" text-anchor="middle" font-size="14">target updates</text>
+    <rect class="card" x="960" width="190" height="130" rx="14"/><circle class="num" cx="990" cy="30" r="16"/><text x="990" y="36" text-anchor="middle" fill="white" font-size="14">5</text><text x="1055" y="35" text-anchor="middle" font-weight="700">Evaluate</text><text x="1055" y="68" text-anchor="middle" font-size="14">greedy policy</text><text x="1055" y="91" text-anchor="middle" font-size="14">checkpoint + metrics</text>
+    <path class="arrow" d="M190 65 H240"/><path class="arrow" d="M430 65 H480"/><path class="arrow" d="M670 65 H720"/><path class="arrow" d="M910 65 H960"/>
+  </g>
+</svg>
