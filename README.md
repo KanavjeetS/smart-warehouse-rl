@@ -3,8 +3,27 @@
 Transformer-augmented Double Deep Q-Network (DTQNetwork) for constrained pallet
 slotting in a simulated smart warehouse.
 
+<p align="center">
+  <img src="docs/warehouse-hero.png" alt="Illustration of a transformer-guided autonomous smart warehouse" width="100%" />
+</p>
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Gymnasium](https://img.shields.io/badge/Gymnasium-0.29%2B-0081A5)](https://gymnasium.farama.org/)
 [![CI](https://github.com/KanavjeetS/smart-warehouse-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/KanavjeetS/smart-warehouse-rl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> A clean, reproducible research companion for learning warehouse slotting
+> policies from spatial state, item urgency, retrieval frequency, and weight.
+
+## Contents
+
+- [Research context](#research-context)
+- [Method at a glance](#method-at-a-glance)
+- [Quickstart](#quickstart)
+- [Repository map](#repository-map)
+- [Reproducibility](#reproducibility)
+- [Citation](#citation)
 
 ## Research context
 
@@ -21,6 +40,33 @@ Paper: [Springer DOI 10.1007/s12065-026-01215-1](https://doi.org/10.1007/s12065-
 The implementation here is an open, compact research companion and educational
 baseline. It is intentionally not presented as a bit-for-bit reproduction of
 the publisher’s experimental code or reported metrics.
+
+## Method at a glance
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="DTQNetwork architecture: warehouse observations become cell tokens, pass through a Transformer, and produce action values" width="92%" />
+</p>
+
+The environment emits four channels for every cell in the 14 × 14 grid. The
+agent embeds those cells as tokens, uses multi-head self-attention to model
+spatial relationships, and predicts a Q-value for every candidate placement.
+Double DQN selects the next action with the online network while evaluating it
+with a slowly updated target network.
+
+<p align="center">
+  <img src="docs/workflow.svg" alt="Research workflow from demand generation through evaluation" width="96%" />
+</p>
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `env/` | Gymnasium warehouse simulator and constraint logic |
+| `agent/` | Transformer Q-network, replay buffer, and Double DQN updates |
+| `scripts/` | Reproducible training and greedy evaluation entry points |
+| `tests/` | Environment determinism, transition, and model-shape checks |
+| `docs/` | Architecture diagram, research notes, and README hero artwork |
+| `.github/workflows/` | Continuous integration for tests and smoke training |
 
 ## What is included
 
