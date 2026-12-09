@@ -21,6 +21,7 @@ slotting in a simulated smart warehouse.
 - [Research context](#research-context)
 - [Method at a glance](#method-at-a-glance)
 - [Quickstart](#quickstart)
+- [Interpreting results](#interpreting-results)
 - [Repository map](#repository-map)
 - [Reproducibility](#reproducibility)
 - [Citation](#citation)
@@ -87,11 +88,21 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 # Windows:    .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python scripts/train.py --episodes 25
-python scripts/evaluate.py --checkpoint saved_models/dtqnetwork.pt
+python -m pytest -q
+python scripts/train.py --episodes 2 --seed 7 --output saved_models/smoke.pt
+python scripts/evaluate.py --checkpoint saved_models/smoke.pt --episodes 5
 ```
 
-For a fast smoke run, use `python scripts/train.py --episodes 2`.
+Python 3.11 is used by [GitHub Actions](.github/workflows/ci.yml). The two-episode run checks that training writes a checkpoint and the evaluator can load it. Increase `--episodes` for a longer training run.
+
+## Interpreting results
+
+The evaluator runs a greedy policy with no exploration. Its evaluation episodes start at seed `100`, separate from the quickstart training seeds `7` and `8`. It reports:
+
+- `mean_return`: average cumulative reward per evaluation episode.
+- `mean_valid_placements`: average count of placements marked valid per evaluation episode.
+
+Neither metric is an improvement over a heuristic. A meaningful comparison would run both policies on identical held-out scenarios and report variability across seeds. The smoke run is not such a comparison. Load only checkpoints you created or trust.
 
 ## Reproducibility
 
