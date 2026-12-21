@@ -19,7 +19,7 @@ from torch import nn
 
 from smart_warehouse.env import GRID_CHANNELS, PALLET_FEATURES, ActionMask, Observation
 
-Architecture = Literal["transformer"]
+Architecture = Literal["transformer", "mlp"]
 
 
 class TransformerDQN(nn.Module):
@@ -61,9 +61,36 @@ class TransformerDQN(nn.Module):
         return q_values
 
 
+class MLPDQN(nn.Module):
+    """Plain DQN baseline: flatten grid + pallet into a two-hidden-layer MLP."""
+
+    def __init__(
+        self,
+        grid_size: int = 14,
+        channels: int = GRID_CHANNELS,
+        pallet_features: int = PALLET_FEATURES,
+        hidden: int = 256,
+    ):
+        super().__init__()
+        cells = grid_size * grid_size
+        self.net = nn.Sequential(
+            nn.Linear(channels * cells + pallet_features, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, cells),
+        )
+
+    def forward(self, grid: torch.Tensor, pallet: torch.Tensor) -> torch.Tensor:
+        q_values: torch.Tensor = self.net(torch.cat([grid.flatten(1), pallet], dim=1))
+        return q_values
+
+
 def build_network(architecture: Architecture, grid_size: int) -> nn.Module:
     if architecture == "transformer":
         return TransformerDQN(grid_size)
+    if architecture == "mlp":
+        return MLPDQN(grid_size)
     raise ValueError(f"unknown architecture {architecture!r}")
 
 
