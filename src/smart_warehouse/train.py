@@ -1,23 +1,24 @@
 """Train the transformer Double DQN agent."""
 
-from pathlib import Path
+from __future__ import annotations
+
 import argparse
 import random
-import sys
+from collections.abc import Sequence
+from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import numpy as np
 import torch
 
-from agent.transformer_agent import DoubleDQNAgent
-from env.warehouse_env import SmartWarehouseEnv
+from smart_warehouse.agent import DoubleDQNAgent
+from smart_warehouse.env import SmartWarehouseEnv
 
 
 def train(episodes: int = 25, seed: int = 7, output: str = "saved_models/dtqnetwork.pt") -> list[float]:
-    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
+    random.seed(seed)
+    torch.manual_seed(seed)
     env = SmartWarehouseEnv(seed=seed)
-    agent = DoubleDQNAgent(env.observation_space.shape, env.action_space.n)
+    assert env.observation_space.shape is not None
+    agent = DoubleDQNAgent(env.observation_space.shape, env.n_actions)
     returns = []
     for episode in range(episodes):
         state, _ = env.reset(seed=seed + episode)
@@ -35,16 +36,21 @@ def train(episodes: int = 25, seed: int = 7, output: str = "saved_models/dtqnetw
             agent.sync_target()
         returns.append(total)
         print(f"episode={episode + 1:03d} return={total:8.3f} epsilon={epsilon:.3f}")
-    path = Path(output); path.parent.mkdir(parents=True, exist_ok=True)
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": agent.online.state_dict(), "grid_size": env.grid_size, "returns": returns}, path)
     print(f"saved checkpoint to {path}")
     return returns
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episodes", type=int, default=25)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output", default="saved_models/dtqnetwork.pt")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     train(args.episodes, args.seed, args.output)
+
+
+if __name__ == "__main__":
+    main()

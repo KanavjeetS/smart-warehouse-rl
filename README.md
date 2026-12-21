@@ -62,38 +62,39 @@ with a slowly updated target network.
 
 | Path | Purpose |
 | --- | --- |
-| `env/` | Gymnasium warehouse simulator and constraint logic |
-| `agent/` | Transformer Q-network, replay buffer, and Double DQN updates |
-| `scripts/` | Reproducible training and greedy evaluation entry points |
-| `tests/` | Environment determinism, transition, and model-shape checks |
+| `src/smart_warehouse/env.py` | Gymnasium warehouse simulator and constraint logic |
+| `src/smart_warehouse/agent.py` | Transformer Q-network, replay buffer, and Double DQN updates |
+| `src/smart_warehouse/train.py` | Seeded training entry point with checkpoint export (`swr-train`) |
+| `src/smart_warehouse/evaluate.py` | Greedy evaluation of a checkpoint (`swr-evaluate`) |
+| `src/smart_warehouse/viz.py` | Training-curve plotting helper (`plot` extra) |
+| `tests/` | Environment determinism, transition, model-shape and CLI smoke tests |
 | `docs/` | Architecture diagram, research notes, and README hero artwork |
-| `.github/workflows/` | Continuous integration for tests and smoke training |
-
-## What is included
-
-- `env/warehouse_env.py` — Gymnasium-compatible 14 × 14 slotting environment.
-- `agent/transformer_agent.py` — cell-token Transformer Q-network, replay
-  buffer, and Double DQN update rule.
-- `scripts/train.py` — seeded training entry point with checkpoint export.
-- `scripts/evaluate.py` — greedy evaluation and summary metrics.
-- `utils/visualization.py` — training-curve plotting helper.
-- `docs/` — architecture and research notes.
+| `.github/workflows/` | CI: ruff, mypy, pytest with coverage on Python 3.10 to 3.13, smoke training, pip-audit |
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/KanavjeetS/smart-warehouse-rl.git
 cd smart-warehouse-rl
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows:    .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m pytest -q
-python scripts/train.py --episodes 2 --seed 7 --output saved_models/smoke.pt
-python scripts/evaluate.py --checkpoint saved_models/smoke.pt --episodes 5
+make setup          # .venv with CPU-only PyTorch + dev tools
+make check          # ruff, mypy --strict, pytest with coverage
+make train EPISODES=2 SEED=7 CHECKPOINT=saved_models/smoke.pt
+make eval CHECKPOINT=saved_models/smoke.pt
 ```
 
-Python 3.11 is used by [GitHub Actions](.github/workflows/ci.yml). The two-episode run checks that training writes a checkpoint and the evaluator can load it. Increase `--episodes` for a longer training run.
+Without `make`:
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m smart_warehouse.train --episodes 2 --seed 7 --output saved_models/smoke.pt
+python -m smart_warehouse.evaluate --checkpoint saved_models/smoke.pt --episodes 5
+```
+
+The two-episode run checks that training writes a checkpoint and the evaluator
+can load it. Increase `--episodes` for a longer training run.
 
 ## Interpreting results
 
@@ -107,9 +108,11 @@ Neither metric is an improvement over a heuristic. A meaningful comparison would
 ## Reproducibility
 
 Training accepts `--seed` and saves a PyTorch checkpoint containing model
-weights, grid size, and episode returns. Generated checkpoints and plots are
-ignored by Git. The included synthetic CSV is a schema example, not a claim
-that the paper’s private or experimental data is contained here.
+weights, grid size, and episode returns. Checkpoints are loaded with
+`torch.load(..., weights_only=True)`, so a checkpoint cannot run arbitrary
+code on load. Generated checkpoints and plots are ignored by Git. No data from
+the paper's experiments is included; the simulator generates synthetic
+pallets from a seeded random generator.
 
 ## Citation
 
