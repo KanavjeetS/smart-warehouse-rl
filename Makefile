@@ -15,7 +15,7 @@ setup:  ## Create .venv with CPU-only PyTorch and the dev extras
 	$(PYTHON) -m venv $(VENV)
 	$(BIN)/python -m pip install --upgrade pip
 	$(BIN)/python -m pip install torch --index-url $(TORCH_INDEX)
-	$(BIN)/python -m pip install -e ".[dev]"
+	$(BIN)/python -m pip install --upgrade "setuptools>=84.1" -e ".[dev]"
 
 lint:  ## Ruff lint + format check
 	$(BIN)/ruff check .
