@@ -48,11 +48,15 @@ the publisher’s experimental code or reported metrics.
   <img src="docs/architecture.svg" alt="DTQNetwork architecture: warehouse observations become cell tokens, pass through a Transformer, and produce action values" width="92%" />
 </p>
 
-The environment emits four channels for every cell in the 14 × 14 grid. The
-agent embeds those cells as tokens, uses multi-head self-attention to model
-spatial relationships, and predicts a Q-value for every candidate placement.
-Double DQN selects the next action with the online network while evaluating it
-with a slowly updated target network.
+The environment emits four channels for every cell in the 14 × 14 grid
+(occupancy, weight, frequency, urgency) plus the weight, frequency and urgency
+of the pallet being placed, and an action mask of the cells where that pallet
+may legally go. The agent embeds cells as tokens conditioned on the incoming
+pallet, uses multi-head self-attention to model spatial relationships, and
+predicts a Q-value for every candidate placement. Illegal cells are masked out
+of action selection and of the bootstrap target; Double DQN selects the next
+action with the online network while evaluating it with a slowly updated
+target network.
 
 <p align="center">
   <img src="docs/workflow.svg" alt="Research workflow from demand generation through evaluation" width="96%" />
@@ -98,10 +102,15 @@ can load it. Increase `--episodes` for a longer training run.
 
 ## Interpreting results
 
-The evaluator runs a greedy policy with no exploration. Its evaluation episodes start at seed `100`, separate from the quickstart training seeds `7` and `8`. It reports:
+The evaluator runs a greedy, masked policy with no exploration on held-out
+episodes (environment seeds from `10000`; training episodes use seeds from
+`1000000` upward, so the two never overlap). It reports:
 
 - `mean_return`: average cumulative reward per evaluation episode.
-- `mean_valid_placements`: average count of placements marked valid per evaluation episode.
+- `mean_placed`: pallets stored per episode.
+- `mean_invalid_actions`: illegal cells chosen (always 0 for masked policies).
+- `mean_distance` / `mean_demand_weighted_distance`: how far from dispatch
+  pallets end up, unweighted and weighted by each pallet's demand.
 
 Neither metric is an improvement over a heuristic. A meaningful comparison would run both policies on identical held-out scenarios and report variability across seeds. The smoke run is not such a comparison. Load only checkpoints you created or trust.
 
