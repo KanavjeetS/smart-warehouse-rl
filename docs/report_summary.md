@@ -11,9 +11,12 @@ environment.
 
 DTQNetwork combines a multi-head Transformer encoder with Double DQN. Each
 warehouse cell is represented as a token, allowing the agent to model spatial
-dependencies before producing one Q-value per candidate slot. The environment
-rejects occupied or unsafe placements and exposes occupancy, weight, frequency,
-and urgency as observation channels.
+dependencies before producing one Q-value per candidate slot. In this
+companion code the environment exposes occupancy, weight, frequency and urgency
+per cell, the attributes of the pallet being placed, and a mask of legal cells
+(free, and outside the front rows for heavy pallets). The reward for a valid
+placement is `0.1 + demand * (1 - distance)`, so high-demand pallets are worth
+more near dispatch.
 
 ## Reported findings
 

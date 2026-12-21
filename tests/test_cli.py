@@ -1,5 +1,6 @@
 """End-to-end smoke tests for the training and evaluation entry points."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -12,11 +13,14 @@ from smart_warehouse.viz import plot_training_curve
 
 def test_train_then_evaluate_round_trip(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     checkpoint = tmp_path / "model.pt"
-    train_main(["--episodes", "2", "--seed", "3", "--output", str(checkpoint)])
+    train_main(["--episodes", "1", "--seed", "3", "--pallets", "6", "--output", str(checkpoint)])
     payload = torch.load(checkpoint, weights_only=True)
-    assert len(payload["returns"]) == 2
-    evaluate_main(["--checkpoint", str(checkpoint), "--episodes", "1"])
-    assert "mean_return" in capsys.readouterr().out
+    assert len(payload["returns"]) == 1
+    assert payload["config"]["pallets_per_episode"] == 6
+    capsys.readouterr()
+    evaluate_main(["--checkpoint", str(checkpoint), "--episodes", "2"])
+    metrics = json.loads(capsys.readouterr().out)
+    assert metrics["mean_placed"] == 6.0
 
 
 def test_plot_training_curve_writes_png(tmp_path: Path) -> None:
