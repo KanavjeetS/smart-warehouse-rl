@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from numpy.typing import NDArray
 from torch import nn
 
 
@@ -19,31 +20,41 @@ class TransformerDQN(nn.Module):
         self.grid_size = grid_size
         self.embedding = nn.Linear(channels, d_model)
         self.position = nn.Parameter(torch.zeros(1, grid_size * grid_size, d_model))
-        layer = nn.TransformerEncoderLayer(d_model, heads, dim_feedforward=128, batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, num_layers=2)
+        layer = nn.TransformerEncoderLayer(
+            d_model, heads, dim_feedforward=128, batch_first=True, norm_first=True
+        )
+        self.encoder = nn.TransformerEncoder(layer, num_layers=2, enable_nested_tensor=False)
         self.q_head = nn.Sequential(nn.LayerNorm(d_model), nn.Linear(d_model, 1))
 
     def forward(self, observation: torch.Tensor) -> torch.Tensor:
         tokens = observation.flatten(2).transpose(1, 2)
         encoded = self.encoder(self.embedding(tokens) + self.position)
-        return self.q_head(encoded).squeeze(-1)
+        q_values: torch.Tensor = self.q_head(encoded).squeeze(-1)
+        return q_values
 
 
 @dataclass
 class Transition:
-    state: np.ndarray
+    state: NDArray[np.float32]
     action: int
     reward: float
-    next_state: np.ndarray
+    next_state: NDArray[np.float32]
     done: bool
 
 
 class ReplayBuffer:
     def __init__(self, capacity: int = 10_000):
-        self.buffer = deque(maxlen=capacity)
+        self.buffer: deque[Transition] = deque(maxlen=capacity)
 
-    def add(self, *args) -> None:
-        self.buffer.append(Transition(*args))
+    def add(
+        self,
+        state: NDArray[np.float32],
+        action: int,
+        reward: float,
+        next_state: NDArray[np.float32],
+        done: bool,
+    ) -> None:
+        self.buffer.append(Transition(state, action, reward, next_state, done))
 
     def sample(self, batch_size: int) -> list[Transition]:
         return random.sample(self.buffer, batch_size)
@@ -53,7 +64,14 @@ class ReplayBuffer:
 
 
 class DoubleDQNAgent:
-    def __init__(self, observation_shape: tuple[int, int, int], action_count: int, lr: float = 3e-4, gamma: float = 0.99, device: str = "cpu"):
+    def __init__(
+        self,
+        observation_shape: tuple[int, ...],
+        action_count: int,
+        lr: float = 3e-4,
+        gamma: float = 0.99,
+        device: str = "cpu",
+    ):
         _, height, _ = observation_shape
         self.device = torch.device(device)
         self.online = TransformerDQN(height).to(self.device)
@@ -63,7 +81,7 @@ class DoubleDQNAgent:
         self.gamma, self.action_count = gamma, action_count
         self.replay = ReplayBuffer()
 
-    def act(self, state: np.ndarray, epsilon: float = 0.1) -> int:
+    def act(self, state: NDArray[np.float32], epsilon: float = 0.1) -> int:
         if random.random() < epsilon:
             return random.randrange(self.action_count)
         with torch.no_grad():
@@ -86,7 +104,7 @@ class DoubleDQNAgent:
             target = rewards + self.gamma * (1 - dones) * next_q
         loss = nn.functional.smooth_l1_loss(q, target)
         self.optimizer.zero_grad()
-        loss.backward()
+        loss.backward()  # type: ignore[no-untyped-call]
         nn.utils.clip_grad_norm_(self.online.parameters(), 1.0)
         self.optimizer.step()
         return float(loss.item())
