@@ -29,5 +29,8 @@ experimental configuration and data.
 
 The code is a compact, runnable reference implementation intended for
 inspection, extension, and baseline experimentation. It provides deterministic
-seeding, checkpointing, evaluation, and tests, while leaving room for richer
-AGV dynamics, baselines, ablations, and paper-specific datasets.
+seeding, action masking, checkpointing, held-out evaluation, random / greedy /
+plain-DQN baselines and tests. Its benchmark (see the README and `results/`)
+uses a short CPU training budget and is not a reproduction of the paper's
+experiments. Richer AGV dynamics, the dual-section layout, ablations and
+paper-specific datasets are left for future work.

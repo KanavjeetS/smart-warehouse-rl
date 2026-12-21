@@ -6,7 +6,7 @@ EPISODES ?= 25
 SEED ?= 7
 CHECKPOINT ?= saved_models/dtqnetwork.pt
 
-.PHONY: help setup lint format typecheck test check audit train eval clean
+.PHONY: help setup lint format typecheck test check audit train eval bench clean
 
 help:  ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -41,6 +41,9 @@ train:  ## Train DTQNetwork (EPISODES, SEED, CHECKPOINT)
 
 eval:  ## Greedy evaluation of CHECKPOINT
 	$(BIN)/python -m smart_warehouse.evaluate --checkpoint $(CHECKPOINT)
+
+bench:  ## Full baseline benchmark (5 seeds, ~30 min on 4 CPU cores); writes results/
+	$(BIN)/python -m smart_warehouse.benchmark --seeds 0 1 2 3 4 --episodes 100 --eval-episodes 50 --workers 4 --out results
 
 clean:  ## Remove caches and build output
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage coverage.xml htmlcov build dist src/*.egg-info

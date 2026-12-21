@@ -1,0 +1,50 @@
+[mlp-vanilla seed=0] episode=0025 return= 21.919 epsilon=0.525
+[mlp-vanilla seed=2] episode=0025 return= 18.475 epsilon=0.525
+[mlp-vanilla seed=1] episode=0025 return= 21.818 epsilon=0.525
+[mlp-vanilla seed=3] episode=0025 return= 21.384 epsilon=0.525
+[mlp-vanilla seed=0] episode=0050 return= 21.876 epsilon=0.050
+[mlp-vanilla seed=2] episode=0050 return= 24.354 epsilon=0.050
+[mlp-vanilla seed=0] episode=0075 return= 19.505 epsilon=0.050
+[mlp-vanilla seed=1] episode=0050 return= 24.366 epsilon=0.050
+[mlp-vanilla seed=3] episode=0050 return= 22.554 epsilon=0.050
+[mlp-vanilla seed=2] episode=0075 return= 20.390 epsilon=0.050
+[mlp-vanilla seed=0] episode=0100 return= 18.634 epsilon=0.050
+[mlp-vanilla seed=1] episode=0075 return= 18.362 epsilon=0.050
+[mlp-vanilla seed=3] episode=0075 return= 21.995 epsilon=0.050
+[mlp-vanilla seed=2] episode=0100 return= 18.712 epsilon=0.050
+[mlp-vanilla seed=1] episode=0100 return= 17.803 epsilon=0.050
+[mlp-vanilla seed=3] episode=0100 return= 22.500 epsilon=0.050
+[transformer seed=0] episode=0025 return= 19.751 epsilon=0.525
+[transformer seed=2] episode=0025 return= 16.388 epsilon=0.525
+[transformer seed=1] episode=0025 return= 18.625 epsilon=0.525
+[transformer seed=3] episode=0025 return= 18.515 epsilon=0.525
+[transformer seed=0] episode=0050 return= 25.127 epsilon=0.050
+[transformer seed=2] episode=0050 return= 23.287 epsilon=0.050
+[transformer seed=3] episode=0050 return= 23.414 epsilon=0.050
+[transformer seed=1] episode=0050 return= 24.782 epsilon=0.050
+[transformer seed=2] episode=0075 return= 26.180 epsilon=0.050
+[transformer seed=0] episode=0075 return= 24.580 epsilon=0.050
+[transformer seed=1] episode=0075 return= 24.743 epsilon=0.050
+[transformer seed=3] episode=0075 return= 26.694 epsilon=0.050
+[transformer seed=2] episode=0100 return= 26.920 epsilon=0.050
+[mlp-vanilla seed=4] episode=0025 return= 20.796 epsilon=0.525
+[mlp-vanilla seed=4] episode=0050 return= 25.289 epsilon=0.050
+[transformer seed=0] episode=0100 return= 25.482 epsilon=0.050
+[mlp-vanilla seed=4] episode=0075 return= 24.393 epsilon=0.050
+[mlp-vanilla seed=4] episode=0100 return= 19.673 epsilon=0.050
+[transformer seed=3] episode=0100 return= 28.121 epsilon=0.050
+[transformer seed=1] episode=0100 return= 25.028 epsilon=0.050
+[transformer seed=4] episode=0025 return= 18.066 epsilon=0.525
+[transformer seed=4] episode=0050 return= 26.703 epsilon=0.050
+[transformer seed=4] episode=0075 return= 27.809 epsilon=0.050
+[transformer seed=4] episode=0100 return= 25.347 epsilon=0.050
+Held-out episodes: 50 per seed (env seeds 10000-10049), training seeds [0, 1, 2, 3, 4]; mean ± sample std across seeds.
+Learned agents: 100 training episodes x 48 pallets = 4800 env steps per seed on CPU, one thread per worker (torch 2.16.0+cu132).
+
+| Method | Return ↑ | Pallets placed | Invalid actions | Demand-weighted distance ↓ |
+| --- | --- | --- | --- | --- |
+| Random (legal cells) | 16.94 ± 0.22 | 48.0 ± 0.0 | 0.0 ± 0.0 | 0.2983 ± 0.0046 |
+| Greedy nearest legal cell | 27.83 ± 0.00 | 48.0 ± 0.0 | 0.0 ± 0.0 | 0.0713 ± 0.0000 |
+| DQN, MLP (vanilla target) | 20.08 ± 0.75 | 48.0 ± 0.0 | 0.0 ± 0.0 | 0.2330 ± 0.0156 |
+| DTQNetwork (Transformer Double DQN) | 27.29 ± 0.15 | 48.0 ± 0.0 | 0.0 ± 0.0 | 0.0826 ± 0.0032 |
+
